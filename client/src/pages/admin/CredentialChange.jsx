@@ -4,16 +4,31 @@ import { useState } from 'react';
 import { Loader2Icon } from 'lucide-react';
 import CredentialChangeModal from '../../components/admin/CredentialChangeModal';
 import { dummyListings } from '../../assets/assets';
+import { useAuth } from '@clerk/clerk-react';
+import api from '../../configs/axios';
+import toast from 'react-hot-toast';
 
 const CredentialChange = () => {
+
+    const {getToken} = useAuth()
+
 
     const [listings, setListings] = useState([]);
     const [loading, setLoading] = useState(true);
     const [showModal, setShowModal] = useState(null);
 
     const fetchAllUnchangedListings = async () => {
-        setListings(dummyListings);
-        setLoading(false);
+        try {
+            const token = await getToken();
+            const {data} = await api.get('/api/admin/unchanged-listings', {headers: {
+                Authorization: `Bearer ${token}`
+            }})
+            setListings(data.listings || []) // error part fixed
+            setLoading(false)
+        } catch (error) {
+            toast.error(error?.response?.data?.message || error.message);
+            console.log(error);
+        }
     };
 
     useEffect(() => {
@@ -26,7 +41,7 @@ const CredentialChange = () => {
         </div>
     ) : (
         <div className='h-full'>
-            {listings.length === 0 ? (
+            {listings?.length === 0 ? ( // error part fixed
                 <div className='flex flex-col items-center justify-center text-center text-gray-600 h-full'>
                     <h3 className='text-2xl font-bold'>All Credentials Changed</h3>
                     <p>No listings with unchanged credentials found</p>
@@ -47,7 +62,7 @@ const CredentialChange = () => {
                                 </tr>
                             </thead>
                             <tbody>
-                                {listings.map((listing, index) => (
+                                {listings?.map((listing, index) => ( // error part fixed
                                     <tr key={index} className='border-t border-gray-200 hover:bg-indigo-50/50'>
                                         <td className='pl-4 py-3'>{index + 1}.</td>
                                         <td className='px-4 py-3'>{listing.title}</td>
