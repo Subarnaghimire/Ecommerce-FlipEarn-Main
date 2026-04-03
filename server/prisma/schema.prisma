@@ -19,7 +19,6 @@ model User {
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
 
-    // Relations
     Listing       Listing[]
     ownerChats    Chat[]       @relation("OwnerChats")
     chatUserChats Chat[]       @relation("ChatUserChats")
@@ -93,13 +92,12 @@ model Listing {
     isCredentialVerified  Boolean  @default(false)
     isCredentialChanged   Boolean  @default(false)
 
-    // Relations
     owner        User          @relation(fields: [ownerId], references: [id])
     chats        Chat[]
     transactions Transaction[]
+    Credential   Credential?
 }
 
-// User can have multiple chats
 model Chat {
     id                  String            @id @default(uuid())
     chatUserId          String
@@ -115,7 +113,6 @@ model Chat {
     lastMessageSenderId String            @default("")
     isTokenAmountPaid   Boolean           @default(false)
 
-    // Relations
     ownerUser User    @relation("OwnerChats", fields: [ownerUserId], references: [id])
     chatUser  User    @relation("ChatUserChats", fields: [chatUserId], references: [id])
     listing   Listing @relation(fields: [listingId], references: [id])
@@ -130,7 +127,6 @@ model Message {
     sender_id String
     createdAt DateTime @default(now())
 
-    // Relations
     chat Chat @relation(fields: [chatId], references: [id])
 }
 
@@ -141,16 +137,17 @@ model PlatformMessage {
     sender_id String   @default("platform")
     createdAt DateTime @default(now())
 
-    // Relations
     chat Chat @relation(fields: [chatId], references: [id])
 }
 
 model Credential {
     id                 String   @id @default(uuid())
-    listingId          String
+    listingId          String   @unique
     originalCredential Json[]   @default([])
     updatedCredential  Json[]   @default([])
     createdAt          DateTime @default(now())
+
+    listing Listing @relation(fields: [listingId], references: [id])
 }
 
 model Transaction {
@@ -162,7 +159,6 @@ model Transaction {
     isPaid    Boolean  @default(false)
     createdAt DateTime @default(now())
 
-    // Relations
     listing Listing @relation(fields: [listingId], references: [id])
 }
 
@@ -175,6 +171,5 @@ model Withdrawal {
     createdAt   DateTime @default(now())
     updatedAt   DateTime @updatedAt
 
-    // Relations
     user User @relation(fields: [userId], references: [id])
 }
