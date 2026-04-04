@@ -4,12 +4,16 @@ import { getProfileLink, platformIcons } from '../assets/assets';
 import { useDispatch, useSelector } from 'react-redux';
 import { ArrowLeftIcon, ArrowUpRightFromSquareIcon, Calendar, CheckCircle2, ChevronLeftIcon, ChevronRightIcon, DollarSign, Eye, LineChart, Loader2Icon, MapPin, MessageSquareMoreIcon, ShoppingBagIcon, Users } from 'lucide-react';
 import { setChat } from '../app/features/chatSlice';
-import { useUser } from '@clerk/clerk-react';
+import { useAuth, useClerk, useUser } from '@clerk/clerk-react';
 import toast from 'react-hot-toast';
+import api from '../configs/axios';
+
 
 const ListingDetails = () => {
 
   const {user, isLoaded} = useUser()
+  const {openSignIn} = useClerk();
+  const {getToken} = useAuth();
 
   const dispatch = useDispatch()
 
@@ -32,7 +36,22 @@ const prevSlide = () =>setCurrent((prev)=> (prev === 0 ? images.length - 1 : pre
   + 1))
 
   const purchaseAccount = async() =>{
-
+     try {
+      if (!user) {
+        return openSignIn()
+      }
+      toast.loading('creating payment link...')
+      const token = await getToken()
+      const {data} = await api.get(`/api/listing/purchase-account/${listing.id}`,{headers: {
+        Authorization: `Bearer ${token}`
+      }})
+      toast.dismissAll();
+      window.location.href = data.paymentLink;
+     } catch (error) {
+      toast.dismissAll();
+      toast.error(error?.response?.data?.message || error.message)
+      console.log(error);
+     }
   }
   const loadChatbox = () =>{
     if (!isLoaded || !user) return toast("Please login to chat with seller")
