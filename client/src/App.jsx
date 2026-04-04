@@ -1,7 +1,7 @@
 
 import { Route, Routes, useLocation } from 'react-router-dom'
 import Home from './pages/Home'
-import MarketPlace from './pages/MarketPlace'
+import MarketPlace from './pages/Marketplace'
 import MyListings from './pages/MyListings'
 import ListingDetails from './pages/ListingDetails'
 import ManageListing from './pages/ManageListing'
