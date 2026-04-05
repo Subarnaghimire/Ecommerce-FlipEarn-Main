@@ -26,8 +26,9 @@ const profileLink = listing && getProfileLink(listing.platform, listing.username
 const {listingId} = useParams()
 const {listings} = useSelector((state)=>state.listing)
 
-const [current, setCurrent] = useState(0)
-const images = listing?.images || []
+  const [current, setCurrent] = useState(0)
+  const [isProcessing, setIsProcessing] = useState(false)
+  const images = listing?.images || []
 
 const prevSlide = () =>setCurrent((prev)=> (prev === 0 ? images.length - 1 : prev 
   - 1))
@@ -35,24 +36,54 @@ const prevSlide = () =>setCurrent((prev)=> (prev === 0 ? images.length - 1 : pre
   const nextSlide = () =>setCurrent((prev)=> (prev === images.length - 1 ? 0 : prev 
   + 1))
 
-  const purchaseAccount = async() =>{
-     try {
+  const purchaseAccount = async () => {
+    try {
       if (!user) {
-        return openSignIn()
+        return openSignIn();
       }
-      toast.loading('creating payment link...')
-      const token = await getToken()
-      const {data} = await api.get(`/api/listing/purchase-account/${listing.id}`,{headers: {
-        Authorization: `Bearer ${token}`
-      }})
+      setIsProcessing(true);
+      toast.loading("Initiating payment...");
+      const token = await getToken();
+
+      // 1. Create Transaction/Order
+      const { data: orderData } = await api.get(
+        `/api/listing/purchase-account/${listing.id}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const orderId = orderData.orderId;
+      sessionStorage.setItem("currentOrderId", orderId);
+
+      // 2. Initiate Khalti Payment
+      const { data: khaltiData } = await api.post(
+        "/api/payment/khalti-initiate",
+        { orderId },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
       toast.dismissAll();
-      window.location.href = data.paymentLink;
-     } catch (error) {
+
+      if (khaltiData.paymentUrl) {
+        window.location.href = khaltiData.paymentUrl;
+      } else {
+        setIsProcessing(false);
+        toast.error("Failed to get payment link");
+      }
+    } catch (error) {
+      setIsProcessing(false);
       toast.dismissAll();
-      toast.error(error?.response?.data?.message || error.message)
+      toast.error(error?.response?.data?.message || error.message);
       console.log(error);
-     }
-  }
+    }
+  };
   const loadChatbox = () =>{
     if (!isLoaded || !user) return toast("Please login to chat with seller")
       if(user.id === listing.ownerId) return toast("You can't chat with your own listing")
@@ -107,7 +138,7 @@ useEffect(() => {
                  {listing.monetized && (
                   <span className='flex items-center text-xs bg-green-50 text-green-600 
                   px-2 py-1 rounded-md'>
-                    <DollarSign className='w-3 h-3 mr-1'/>
+                    <span className='font-bold mr-1'>{currency}</span>
                     Monetized
                   </span>
                 )}
@@ -120,7 +151,7 @@ useEffect(() => {
                 {currency}
                 {listing.price?.toLocaleString()}
               </h3>
-              <p className='text-sm text-gray-500'>USD</p>
+              <p className='text-sm text-gray-500'>NPR</p>
           </div>
 
           </div>
@@ -273,13 +304,15 @@ useEffect(() => {
       </button>
 
       {listing.isCredentialChanged && (
-        <button  onClick={purchaseAccount} className='w-full mt-2 bg-purple-600 text-white py-2
-      rounded-lg hover:bg-purple-700 transition text-sm font-medium flex items-center
-      justify-center gap-2'>
-        <ShoppingBagIcon className='size-4'/> Purchase
-      </button>
-      )
-      }
+        <button  
+          disabled={isProcessing}
+          onClick={purchaseAccount} 
+          className={`w-full mt-2 ${isProcessing ? 'bg-purple-400' : 'bg-purple-600 hover:bg-purple-700'} text-white py-2 rounded-lg transition text-sm font-medium flex items-center justify-center gap-2`}
+        >
+          {isProcessing ? <Loader2Icon className='size-4 animate-spin'/> : <ShoppingBagIcon className='size-4'/>} 
+          {isProcessing ? "Processing..." : "Purchase"}
+        </button>
+      )}
     </div>
    </div>
 

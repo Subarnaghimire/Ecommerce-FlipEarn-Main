@@ -1,7 +1,6 @@
 import imagekit from "../configs/imageKit.js";
 import prisma from "../configs/prisma.js";
 import fs from "fs";
-import Stripe from "stripe";
 import { inngest } from "../inngest/index.js";
 
 // Controller For Adding Listing to Database
@@ -382,7 +381,6 @@ export const purchaseAccount = async (req, res) => {
   try {
     const { userId } = await req.auth();
     const { listingId } = req.params;
-    const { origin } = req.headers;
 
     const listing = await prisma.listing.findFirst({
       where: { id: listingId, status: "active" },
@@ -409,32 +407,7 @@ export const purchaseAccount = async (req, res) => {
       },
     });
 
-    const stripeInstance = new Stripe(process.env.STRIPE_SECRET_KEY);
-
-    const session = await stripeInstance.checkout.sessions.create({
-      success_url: `${origin}/loading/my-orders`,
-      cancel_url: `${origin}/marketplace`,
-      line_items: [
-        {
-         price_data: {
-          currency: "usd",
-          product_data: {
-            name: `Purchasing Account @${listing.username} of ${listing.platform}`
-          },
-          unit_amount: Math.floor(transaction.amount) * 100,
-         },
-         quantity: 1
-        }
-      ],
-      mode: "payment",
-      metadata: {
-        transactionId: transaction.id,
-        appId: "flipearn",
-      },
-      expires_at: Math.floor(Date.now() / 1000) + 30 * 60, //Expires in 30 minutes.
-    });
-    
-    return res.json({paymentLink: session.url})
+    return res.json({ orderId: transaction.id });
 
   } catch (error) {
     console.log(error);

@@ -8,6 +8,7 @@ import ManageListing from './pages/ManageListing'
 import Messages from './pages/Messages'
 import MyOrders from './pages/MyOrders'
 import Loading from './pages/Loading'
+import PaymentSuccess from './pages/PaymentSuccess'
 import Navbar from './components/Navbar'
 import ChatBox from './components/ChatBox'
 import {Toaster} from 'react-hot-toast'
@@ -57,8 +58,9 @@ const App = () => {
     <Route path='/create-listing' element={<ManageListing />}/>
     <Route path='/edit-listing/:id' element={<ManageListing />}/>
     <Route path='/messages' element={<Messages />}/>
-    <Route path='/my-orders' element={<MyOrders />}/>
+    <Route path='/my-orders' element={< MyOrders />}/>
     <Route path='/loading/:nextUrl' element={<Loading />}/>
+    <Route path='/payment-success' element={<PaymentSuccess />}/>
     <Route path='/admin' element={<Layout />}>
         <Route index element={<Dashboard />} />
         <Route path='verify-credentials' element={<CredentialVerify />} />

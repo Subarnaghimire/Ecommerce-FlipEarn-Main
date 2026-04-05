@@ -15,6 +15,6 @@ adminRouter.get('/unchanged-listings', protectAdmin, getAllUnChangedListings);
 adminRouter.put('/change-credential/:listingId', protectAdmin, changeCredential);
 adminRouter.get('/transactions', protectAdmin, getAllTransactions);
 adminRouter.get('/withdraw-requests', protectAdmin, getAllWithdrawRequests);
-adminRouter.put('/withdraw-mark/:id', protectAdmin, markWithdrawalAsPaid);
+adminRouter.put('/withdrawal-mark/:id', protectAdmin, markWithdrawalAsPaid);
 
 export default adminRouter;

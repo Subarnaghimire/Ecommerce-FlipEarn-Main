@@ -21,7 +21,7 @@ const Transactions = () => {
         try {
           const token = await getToken();
           const {data} = await api.get('/api/admin/transactions',{headers: {Authorization: `Bearer ${token}`}})  
-          setTransactions(data.trasactions || []) 
+          setTransactions(data.transactions || []) 
           setLoading(false)
         } catch (error) {
          toast.error(error?.response?.data?.message || error.message);
