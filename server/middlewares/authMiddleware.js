@@ -1,8 +1,8 @@
-import {clerkClient} from "@clerk/express"
+import {clerkClient, getAuth} from "@clerk/express"
 
 export const protect = async (req, res, next) => {
     try {
-        const {userId, has} = req.auth;
+        const {userId, has} = getAuth(req);
 
         if(!userId){
             return res.status(401).json({message: "Unauthorized"})
@@ -24,22 +24,23 @@ export const protect = async (req, res, next) => {
 
 export const protectAdmin = async (req, res, next) => {
     try {
-        const {userId} = req.auth;
+        const {userId} = getAuth(req);
 
         if(!userId){
             return res.status(401).json({message: "Unauthorized"})
         }
 
         const user = await clerkClient.users.getUser(userId);
-
-        const isAdmin = process.env.ADMIN_EMAILS.split(",").includes(user.emailAddresses[0]?.emailAddress)
+        const userEmails = user.emailAddresses.map(e => e.emailAddress?.toLowerCase().trim());
+        const adminEmails = process.env.ADMIN_EMAILS ? process.env.ADMIN_EMAILS.split(",").map(e => e.replace(/['"]+/g, '').toLowerCase().trim()) : [];
+        
+        const isAdmin = userEmails.some(email => adminEmails.includes(email));
 
         if(!isAdmin){
             return res.status(401).json({message: "Unauthorized"})
         }
         return next()
     } catch (error) {
-        console.log(error);
         res.status(401).json({message: error.code || error.message});
     }
     

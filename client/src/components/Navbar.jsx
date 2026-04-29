@@ -1,19 +1,53 @@
 import React from "react";
 import { assets } from "../assets/assets";
 import { Link, useNavigate } from "react-router-dom";
-import { BoxIcon, GripIcon, ListIcon, MenuIcon, MessageCircleMoreIcon, XIcon } from "lucide-react";
-import { useClerk, useUser, UserButton } from '@clerk/clerk-react'
+import { BoxIcon, GripIcon, LayoutDashboard, ListIcon, LogOut, MenuIcon, MessageCircleMoreIcon, XIcon } from "lucide-react";
+import { useAuth, useClerk, useUser, UserButton } from '@clerk/clerk-react'
+import api from "../configs/axios";
+import LogoutModal from "./LogoutModal";
 
 const Navbar = () => {
 
   const { user } = useUser()
-  const { openSignIn } = useClerk()
+  const { openSignIn, signOut } = useClerk()
+  const { getToken } = useAuth()
 
   const [menuOpen, setMenuOpen] = React.useState(false)
+  const [isAdmin, setIsAdmin] = React.useState(false)
+  const [showLogoutModal, setShowLogoutModal] = React.useState(false)
   const navigate = useNavigate()
+
+  const checkAdmin = async () => {
+    try {
+      const token = await getToken();
+      const { data } = await api.get("/api/admin/isAdmin", {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setIsAdmin(data.isAdmin);
+    } catch (error) {
+      setIsAdmin(false);
+    }
+  };
+
+  React.useEffect(() => {
+    if (user) {
+      checkAdmin();
+    }
+  }, [user]);
+
+  const handleLogout = async () => {
+    await signOut();
+    setShowLogoutModal(false);
+    navigate('/');
+  };
 
   return (
     <nav className="h-20">
+      <LogoutModal 
+        isOpen={showLogoutModal} 
+        onClose={() => setShowLogoutModal(false)} 
+        onConfirm={handleLogout} 
+      />
       <div className="fixed left-0 top-0 right-0 z-100 flex items-center justify-between px-6 md:px-16 lg:px-24 xl:px-32 py-4 border-b border-gray-300 bg-white transition-all">
         <img onClick={() => { navigate('/'); scrollTo(0, 0) }} src={assets.logo} alt="logo" className="h-10 cursor-pointer" />
 
@@ -33,8 +67,20 @@ const Navbar = () => {
             <MenuIcon onClick={() => setMenuOpen(true)} className="sm:hidden" />
           </div>
         ) : (
-          <UserButton>
-            <UserButton.MenuItems>
+          <UserButton appearance={{
+            elements: {
+              userButtonPopoverActionButton__signOut: {
+                display: 'none'
+              }
+            }
+          }}>
+            {isAdmin && (
+               <UserButton.MenuItems>
+               <UserButton.Action label="Admin Panel" labelIcon={<LayoutDashboard 
+               size={16} />} onClick={()=> navigate('/admin')}/>
+            </UserButton.MenuItems>
+            )}
+             <UserButton.MenuItems>
                <UserButton.Action label="Marketplace" labelIcon={<GripIcon 
                size={16} />} onClick={()=> navigate('/marketplace')}/>
             </UserButton.MenuItems>
@@ -49,6 +95,10 @@ const Navbar = () => {
              <UserButton.MenuItems>
                <UserButton.Action label="My Orders" labelIcon={<BoxIcon
                size={16} />} onClick={()=> navigate('/my-orders')}/>
+            </UserButton.MenuItems>
+            <UserButton.MenuItems>
+               <UserButton.Action label="Sign Out" labelIcon={<LogOut
+               size={16} />} onClick={()=> setShowLogoutModal(true)}/>
             </UserButton.MenuItems>
           </UserButton>
         )}

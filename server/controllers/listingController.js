@@ -2,12 +2,13 @@ import imagekit from "../configs/imageKit.js";
 import prisma from "../configs/prisma.js";
 import fs from "fs";
 import { inngest } from "../inngest/index.js";
+import { getAuth } from "@clerk/express";
 
 // Controller For Adding Listing to Database
 
 export const addListing = async (req, res) => {
   try {
-    const { userId } = req.auth;
+    const { userId } = getAuth(req);
     if (req.plan !== "premium") {
       const listingCount = await prisma.listing.count({
         where: { ownerId: userId },
@@ -96,7 +97,7 @@ export const getAllPublicListing = async (req, res) => {
 
 export const getAllUserListing = async (req, res) => {
   try {
-    const { userId } = req.auth;
+    const { userId } = getAuth(req);
 
     const listings = await prisma.listing.findMany({
       where: { ownerId: userId, status: { not: "deleted" } },
@@ -128,7 +129,7 @@ export const getAllUserListing = async (req, res) => {
 
 export const updateListing = async (req, res) => {
   try {
-    const { userId } = req.auth;
+    const { userId } = getAuth(req);
     const accountDetails = JSON.parse(req.body.accountDetails);
 
     if (req.files.length + accountDetails.images.length > 5) {
@@ -193,7 +194,7 @@ export const updateListing = async (req, res) => {
 export const toggleStatus = async (req, res) => {
   try {
     const { id } = req.params;
-    const { userId } = req.auth;
+    const { userId } = getAuth(req);
 
     const listing = await prisma.listing.findUnique({
       where: { id, ownerId: userId },
@@ -227,7 +228,7 @@ export const toggleStatus = async (req, res) => {
 
 export const deleteUserListing = async (req, res) => {
   try {
-    const { userId } = req.auth;
+    const { userId } = getAuth(req);
     const { listingId } = req.params;
 
     const listing = await prisma.listing.findFirst({
@@ -264,7 +265,7 @@ export const deleteUserListing = async (req, res) => {
 
 export const addCredential = async (req, res) => {
   try {
-    const { userId } = req.auth;
+    const { userId } = getAuth(req);
     const { listingId, credential } = req.body;
 
     if (credential.length === 0 || !listingId) {
@@ -303,7 +304,7 @@ export const addCredential = async (req, res) => {
 export const markFeatured = async (req, res) => {
   try {
     const { id } = req.params;
-    const { userId } = req.auth;
+    const { userId } = getAuth(req);
 
     if (req.plan !== "premium") {
       return res.status(400).json({ message: "Premium plan required" });
@@ -328,7 +329,7 @@ export const markFeatured = async (req, res) => {
 
 export const getAllUserOrders = async (req, res) => {
   try {
-    const { userId } = req.auth;
+    const { userId } = getAuth(req);
     let orders = await prisma.transaction.findMany({
       where: { userId, isPaid: true },
       include: { listing: true },
@@ -359,7 +360,7 @@ export const getAllUserOrders = async (req, res) => {
 
 export const withdrawAmount = async (req, res) => {
   try {
-    const { userId } = req.auth;
+    const { userId } = getAuth(req);
     const { amount, account } = req.body;
 
     const user = await prisma.user.findUnique({ where: { id: userId } });
@@ -392,7 +393,7 @@ export const withdrawAmount = async (req, res) => {
 
 export const purchaseAccount = async (req, res) => {
   try {
-    const { userId } = req.auth;
+    const { userId } = getAuth(req);
     const { listingId } = req.params;
 
     const listing = await prisma.listing.findFirst({
