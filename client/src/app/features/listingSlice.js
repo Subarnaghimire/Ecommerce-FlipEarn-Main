@@ -3,9 +3,15 @@ import api from '../../configs/axios';
 
 // Get all public listings
 export const getAllPublicListing = createAsyncThunk("listing/getAllPublicListing",
-    async () =>{
+    async (args = {}) =>{
       try {
-         const { data } = await api.get('/api/listing/public')
+         const { getToken } = args;
+         const headers = {};
+         if (getToken) {
+            const token = await getToken();
+            headers.Authorization = `Bearer ${token}`;
+         }
+         const { data } = await api.get('/api/listing/public', { headers })
          return data; 
       } catch (error) {
         console.log(error);

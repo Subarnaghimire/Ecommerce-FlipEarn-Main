@@ -51,6 +51,7 @@ export const addListing = async (req, res) => {
           images,
           ...accountDetails,
           isCredentialSubmitted: true,
+          status: "inactive",
         },
       });
 
@@ -78,8 +79,13 @@ export const addListing = async (req, res) => {
 //Controller For Getting All Public Listing
 export const getAllPublicListing = async (req, res) => {
   try {
+    const { userId } = getAuth(req);
     const listings = await prisma.listing.findMany({
-      where: { status: "active" },
+      where: { 
+        status: "active",
+        isCredentialVerified: true,
+        ...(userId ? { ownerId: { not: userId } } : {})
+       },
       include: { owner: true },
       orderBy: { createdAt: "desc" },
     });

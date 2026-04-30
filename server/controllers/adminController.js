@@ -154,7 +154,10 @@ export const markCredentialVerified = async (req, res) => {
 
     await prisma.listing.update({
       where: { id: listingId },
-      data: { isCredentialVerified: true },
+      data: { 
+        isCredentialVerified: true,
+        status: "active"
+      },
     });
 
     return res.json({ message: "Credential marked as verified" });

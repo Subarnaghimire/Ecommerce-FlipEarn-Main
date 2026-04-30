@@ -28,10 +28,18 @@ const Footer = () => {
                         <h2 className="font-semibold text-gray-800 mb-5">Subscribe to our newsletter</h2>
                         <div className="text-sm space-y-6 max-w-sm">
                             <p>The latest news, articles, and resources, sent to your inbox weekly.</p>
-                            <div className="flex items-center justify-center gap-2 p-2 rounded-md bg-indigo-50">
-                                <input className="focus:ring-2 bg-white ring-indigo-600 outline-none w-full max-w-64 py-2 rounded px-2" type="email" placeholder="Enter your email" />
-                                <button className="bg-indigo-600 px-4 py-2 text-white rounded">Subscribe</button>
-                            </div>
+                            <form onSubmit={(e) => {
+                                e.preventDefault();
+                                const email = e.target.elements[0].value;
+                                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                                if (!emailRegex.test(email)) {
+                                    return alert("Please enter a valid email address");
+                                }
+                                alert("Thank you for subscribing!");
+                            }} className="flex items-center justify-center gap-2 p-2 rounded-md bg-indigo-50">
+                                <input className="focus:ring-2 bg-white ring-indigo-600 outline-none w-full max-w-64 py-2 rounded px-2" type="email" placeholder="Enter your email" required />
+                                <button type="submit" className="bg-indigo-600 px-4 py-2 text-white rounded">Subscribe</button>
+                            </form>
                         </div>
                     </div>
                 </div>

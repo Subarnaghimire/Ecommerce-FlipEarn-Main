@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useEffect } from 'react';
 import toast from 'react-hot-toast';
-import { ArrowUpRightFromSquareIcon, CopyIcon, Loader2Icon, XIcon } from 'lucide-react';
+import { ArrowUpRightFromSquareIcon, CopyIcon, Loader2Icon, XIcon, Eye, EyeOff } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { dummyOrders, getProfileLink } from '../../assets/assets';
 import {useAuth} from "@clerk/clerk-react"
@@ -15,6 +15,7 @@ const CredentialVerifyModal = ({ listing, onClose }) => {
     const [loading, setLoading] = useState(true);
     const [credential, setCredential] = useState(null);
     const [isVerified, setIsVerified] = useState(false);
+    const [showPasswords, setShowPasswords] = useState({});
 
     const profileLink = getProfileLink(listing.platform, listing.username);
 
@@ -85,7 +86,17 @@ const CredentialVerifyModal = ({ listing, onClose }) => {
                     <div className='flex flex-col items-start gap-3 p-4 overflow-y-scroll text-gray-700 h-full'>
                         {credential ? credential.originalCredential.map((cred, index) => (
                             <div key={index} className='w-full flex items-center gap-2 group'>
-                                <span className='font-medium'>{cred.name}</span> : {cred.name.toLowerCase() === 'password' ? '********' : cred?.value} <CopyIcon onClick={() => copyToClipboard(cred)} size={14} className='group-hover:visible invisible cursor-pointer' />
+                                <span className='font-medium'>{cred.name}</span> : {cred.name.toLowerCase() === 'password' && !showPasswords[index] ? '********' : cred?.value} 
+                                {cred.name.toLowerCase() === 'password' && (
+                                    <button 
+                                        onClick={() => setShowPasswords(prev => ({...prev, [index]: !prev[index]}))}
+                                        className='p-1 hover:bg-gray-100 rounded transition-colors'
+                                        title={showPasswords[index] ? 'Hide password' : 'Show password'}
+                                    >
+                                        {showPasswords[index] ? <EyeOff size={14} className='text-gray-500' /> : <Eye size={14} className='text-gray-500' />}
+                                    </button>
+                                )}
+                                <CopyIcon onClick={() => copyToClipboard(cred)} size={14} className='group-hover:visible invisible cursor-pointer' />
                             </div>
                         )) : (
                             <div className='bg-red-50 border border-red-100 p-4 rounded-lg w-full'>

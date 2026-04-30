@@ -1,11 +1,15 @@
 import { ArrowLeftIcon, Filter } from 'lucide-react'
-import React, { useState } from 'react'
-import { useSelector } from 'react-redux';
+import React, { useEffect, useState } from 'react'
+import { useDispatch, useSelector } from 'react-redux';
+import { getAllPublicListing } from '../app/features/listingSlice';
 import {useNavigate, useSearchParams} from 'react-router-dom'
 import ListingCard from '../components/ListingCard';
 import FilterSidebar from '../components/FilterSidebar';
+import { useAuth } from '@clerk/clerk-react';
 
 const Marketplace = () => {
+
+  const { getToken } = useAuth();
 
   const [searchParams] = useSearchParams();
   const search = searchParams.get("search")
@@ -23,8 +27,15 @@ const Marketplace = () => {
   })
 
   const {listings} = useSelector(state => state.listing)
+  const dispatch = useDispatch()
 
-  const filteredListings = listings.filter((listing)=>{
+  useEffect(() => {
+    if (!listings || listings.length === 0) {
+      dispatch(getAllPublicListing({ getToken }))
+    }
+  }, [dispatch, listings, getToken])
+
+  const filteredListings = (listings || []).filter((listing)=>{
 
     if(filters.platform && filters.platform.length > 0){
       if(!filters.platform.includes(listing.platform)) return false
@@ -82,10 +93,16 @@ const Marketplace = () => {
        showFilterPhone={showFilterPhone}/>
 
         <div className='flex-1 grid xl:grid-cols-2 gap-4'>
-         {filteredListings.sort((a,b)=>a.featured ? -1 : b.featured ? 1 : 0).
-         map((listing,index)=>(
-          <ListingCard listing={listing} key={index}/>
-         ))}
+         {filteredListings.length > 0 ? (
+           filteredListings.sort((a,b)=>a.featured ? -1 : b.featured ? 1 : 0).
+           map((listing,index)=>(
+            <ListingCard listing={listing} key={index}/>
+           ))
+         ) : (
+           <div className='col-span-full py-20 text-center bg-gray-50 rounded-xl border border-dashed border-gray-200'>
+             <p className='text-gray-500'>No listings found matching your criteria.</p>
+           </div>
+         )}
         </div>
       </div>
     </div>

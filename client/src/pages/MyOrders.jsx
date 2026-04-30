@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { dummyOrders, platformIcons } from '../assets/assets'
 import toast from 'react-hot-toast'
-import { CheckCircle2, ChevronDown, ChevronUp, Copy, Loader2Icon } from 'lucide-react'
+import { CheckCircle2, ChevronDown, ChevronUp, Copy, Loader2Icon, Eye, EyeOff } from 'lucide-react'
 import { useAuth, useUser } from '@clerk/clerk-react'
 import { format } from 'date-fns'
 import api from '../configs/axios'
@@ -14,6 +14,7 @@ const MyOrders = () => {
   const [orders, setOrders] = useState([])
   const [loading, setLoading] = useState(true)
   const [expandedId, setExpandedId] = useState(null)
+  const [showPasswords, setShowPasswords] = useState({})
 
   const fetchOrders = async () => {
     try {
@@ -34,9 +35,17 @@ const MyOrders = () => {
     }
   }, [isLoaded, user])
 
-  const mask = (val, type) => {
+  const mask = (val, type, isVisible) => {
     if (!val && val != 0) return "-"
-    return type.toLowerCase() === "password" ? "•".repeat(8) : String(val)
+    if (type.toLowerCase() === "password" && !isVisible) return "•".repeat(8)
+    return String(val)
+  }
+
+  const togglePassword = (orderId, index) => {
+    setShowPasswords(prev => ({
+      ...prev,
+      [`${orderId}-${index}`]: !prev[`${orderId}-${index}`]
+    }))
   }
 
   const copy = async (txt) => {
@@ -134,8 +143,7 @@ const MyOrders = () => {
                       {currency}
                       {Number(order.amount).toLocaleString('en-IN')}
                     </p>
-                    <p className='text-sm text-gray-500'>Rs</p>
-                  </div>
+                    </div>
                 </div>
               </div>
 
@@ -177,21 +185,35 @@ const MyOrders = () => {
                         <div key={index} className='flex items-center justify-between gap-3 bg-gray-50 rounded-lg p-3 border border-gray-100 hover:border-indigo-100 transition-colors'>
                           <div className='min-w-0 flex-1'>
                             <p className='text-xs font-semibold text-gray-500 uppercase tracking-wider'>{cred.name}</p>
-                            <code className='text-sm font-mono text-gray-800 break-all'>
-                              {mask(cred.value, cred.name)}
-                            </code>
-                          </div>
-
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              copy(cred.value);
-                            }}
-                            className='p-2 bg-white border border-gray-200 rounded-md hover:bg-gray-50 hover:border-indigo-300 transition-all shadow-sm'
-                            title='Copy to clipboard'
-                          >
-                            <Copy className='size-4 text-gray-600' />
-                          </button>
+                             <code className='text-sm font-mono text-gray-800 break-all'>
+                               {mask(cred.value, cred.name, showPasswords[`${id}-${index}`])}
+                             </code>
+                           </div>
+ 
+                           <div className='flex items-center gap-1'>
+                             {cred.name.toLowerCase() === 'password' && (
+                               <button
+                                 onClick={(e) => {
+                                   e.stopPropagation();
+                                   togglePassword(id, index);
+                                 }}
+                                 className='p-2 bg-white border border-gray-200 rounded-md hover:bg-gray-50 hover:border-indigo-300 transition-all shadow-sm'
+                                 title={showPasswords[`${id}-${index}`] ? 'Hide password' : 'Show password'}
+                               >
+                                 {showPasswords[`${id}-${index}`] ? <EyeOff className='size-4 text-gray-600' /> : <Eye className='size-4 text-gray-600' />}
+                               </button>
+                             )}
+                             <button
+                               onClick={(e) => {
+                                 e.stopPropagation();
+                                 copy(cred.value);
+                               }}
+                               className='p-2 bg-white border border-gray-200 rounded-md hover:bg-gray-50 hover:border-indigo-300 transition-all shadow-sm'
+                               title='Copy to clipboard'
+                             >
+                               <Copy className='size-4 text-gray-600' />
+                             </button>
+                           </div>
                         </div>
                       ))}
                     </div>

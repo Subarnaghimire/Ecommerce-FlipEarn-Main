@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useNavigate, useParams, useLocation } from 'react-router-dom'
 import {toast} from 'react-hot-toast'
-import {Loader2Icon, Upload, X} from 'lucide-react'
+import {Loader2Icon, Upload, X, Eye, EyeOff} from 'lucide-react'
 import { useAuth } from '@clerk/clerk-react'
 import api from '../configs/axios'
 import { getAllPublicListing, getAllUserListing } from '../app/features/listingSlice'
@@ -41,6 +41,7 @@ const ManageListing = () => {
   })
   
   const [newFieldName, setNewFieldName] = useState("")
+  const [showPasswords, setShowPasswords] = useState({})
 
   const platforms = ['youtube', 'instagram', 'tiktok', 'facebook', 'twitter',
     'linkedin', 'pinterest', 'snapchat', 'twitch', 'discord'];
@@ -117,6 +118,17 @@ const ManageListing = () => {
 
     const handleSubmit = async (e) =>{
       e.preventDefault();
+
+      // Email validation for credentials
+      for (const cred of formData.credentials) {
+        if (cred.name.toLowerCase().includes('email')) {
+          const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+          if (!emailRegex.test(cred.value)) {
+            return toast.error(`Please enter a valid email address for ${cred.name}`);
+          }
+        }
+      }
+
       toast.loading('Saving...')
       const { images, ...dataCopy } = formData;
       try {
@@ -289,14 +301,25 @@ const ManageListing = () => {
                   <div key={index} className='flex items-end gap-4'>
                     <div className='flex-1'>
                        <label className='block text-xs font-medium text-gray-500 mb-1'>{cred.name}</label>
-                       <input 
-                        type={cred.name.toLowerCase() === 'password' ? 'password' : 'text'}
-                        value={cred.value}
-                        onChange={(e) => handleCredentialChange(index, e.target.value)}
-                        placeholder={`Enter ${cred.name}`}
-                        className='w-full px-3 py-1.5 text-gray-600 border rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 border-gray-300'
-                        required
-                       />
+                       <div className='relative'>
+                         <input 
+                          type={cred.name.toLowerCase() === 'password' ? (showPasswords[index] ? 'text' : 'password') : 'text'}
+                          value={cred.value}
+                          onChange={(e) => handleCredentialChange(index, e.target.value)}
+                          placeholder={`Enter ${cred.name}`}
+                          className='w-full px-3 py-1.5 text-gray-600 border rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 border-gray-300 pr-10'
+                          required
+                         />
+                         {cred.name.toLowerCase() === 'password' && (
+                           <button
+                             type='button'
+                             onClick={() => setShowPasswords(prev => ({...prev, [index]: !prev[index]}))}
+                             className='absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600'
+                           >
+                             {showPasswords[index] ? <EyeOff size={16} /> : <Eye size={16} />}
+                           </button>
+                         )}
+                       </div>
                     </div>
                     {index > 1 && (
                       <button type='button' onClick={() => removeCredentialField(index)} className='p-2 text-red-500 hover:bg-red-50 rounded-md transition-colors'>

@@ -136,9 +136,11 @@ useEffect(() => {
                   </span>
                 )}
                  {listing.monetized && (
-                  <span className='flex items-center text-xs bg-green-50 text-green-600 
-                  px-2 py-1 rounded-md'>
-                    <span className='font-bold mr-1'>{currency}</span>
+                  <span className='flex items-center text-xs bg-yellow-50 text-yellow-700 
+                  px-2 py-1 rounded-md border border-yellow-100'>
+                    <div className='flex items-center justify-center w-4 h-4 bg-yellow-100 rounded-full border border-yellow-200 mr-1.5'>
+                        <DollarSign className='text-yellow-600 w-2.5 h-2.5 stroke-[3px]' />
+                    </div>
                     Monetized
                   </span>
                 )}

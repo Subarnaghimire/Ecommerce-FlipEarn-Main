@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import toast from 'react-hot-toast'
-import { CirclePlus, X } from 'lucide-react'
+import { CirclePlus, X, Eye, EyeOff } from 'lucide-react'
 import { useAuth } from '@clerk/clerk-react'
 import { useDispatch } from 'react-redux'
 import api from '../configs/axios'
@@ -16,6 +16,7 @@ const CredentialSubmission = ({ onClose, listing}) => {
         {type: 'email', name: "Email", value: ""},
         {type: 'password', name: "Password", value: ""},
     ])
+    const [showPasswords, setShowPasswords] = useState({})
    
   const handleAddField = () =>{
     const name = newField.trim();
@@ -37,6 +38,12 @@ const CredentialSubmission = ({ onClose, listing}) => {
           for (const cred of credential){
             if(!cred.value){
               return toast.error(`Please fill in the ${cred.name} field`);
+            }
+            if (cred.name.toLowerCase().includes('email') || cred.type === 'email') {
+              const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+              if (!emailRegex.test(cred.value)) {
+                return toast.error(`Please enter a valid email address for ${cred.name}`);
+              }
             }
           }
 
@@ -78,9 +85,24 @@ const CredentialSubmission = ({ onClose, listing}) => {
                 <div key={cred.type} className='grid grid-cols-[2fr_3fr_1fr]
                 items-center gap-2'>
                    <label className='text-sm font-medium text-gray-800'>{cred.name}</label>
-                   <input type="text" value={cred.value} onChange={(e)=>setCredential((prev)=>
-                  prev.map((c, i)=>(i=== index ? {...c, value: e.target.value} : c)))} className='w-full
-                  px-2 py-1.5 text-sm border border-gray-300 rounded outline-indigo-400'/>
+                   <div className='relative w-full'>
+                     <input 
+                      type={cred.name.toLowerCase() === 'password' || cred.type === 'password' ? (showPasswords[index] ? 'text' : 'password') : 'text'} 
+                      value={cred.value} 
+                      onChange={(e)=>setCredential((prev)=>
+                        prev.map((c, i)=>(i=== index ? {...c, value: e.target.value} : c)))} 
+                      className='w-full px-2 py-1.5 text-sm border border-gray-300 rounded outline-indigo-400 pr-8'
+                     />
+                     {(cred.name.toLowerCase() === 'password' || cred.type === 'password') && (
+                       <button
+                         type='button'
+                         onClick={() => setShowPasswords(prev => ({...prev, [index]: !prev[index]}))}
+                         className='absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600'
+                       >
+                         {showPasswords[index] ? <EyeOff size={14} /> : <Eye size={14} />}
+                       </button>
+                     )}
+                   </div>
                   <X className='w-5 h-5 text-gray-500 hover:text-gray-700 cursor-pointer'
                   onClick={()=>setCredential((prev)=>prev.filter((_, i) => i !== index))}/>
                 </div>

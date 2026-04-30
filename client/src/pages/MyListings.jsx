@@ -145,7 +145,7 @@ const MyListings = () => {
       <div className='flex flex-col sm:flex-row justify-between gap-4 xl:gap-20 p-6
       mb-10 bg-white rounded-xl border border-gray-200'>
         {[
-          {label: 'Earner', value: balance.earned, icon: WalletIcon },
+          {label: 'Earning', value: balance.earned, icon: WalletIcon },
           {label: 'Withdrawn', value: balance.withdrawn, icon: ArrowDownCircleIcon },
           {label: 'Available', value: balance.available, icon: CoinsIcon },
         ].map((item, index)=>(

@@ -133,6 +133,7 @@ model Message {
     chatId    String
     message   String
     sender_id String
+    isRead    Boolean  @default(false)
     createdAt DateTime @default(now())
 
     chat Chat @relation(fields: [chatId], references: [id])

@@ -6,6 +6,8 @@ import {
   CopyIcon,
   Loader2Icon,
   XIcon,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { getProfileLink } from "../../assets/assets";
@@ -19,6 +21,8 @@ const CredentialChangeModal = ({ listing, onClose }) => {
   const [credential, setCredential] = useState(null);
   const [newCredential, setNewCredential] = useState(null);
   const [isChanged, setIsChanged] = useState(false);
+  const [showPasswords, setShowPasswords] = useState({});
+  const [showNewPasswords, setShowNewPasswords] = useState({});
 
   const copyToClipboard = ({ name, value }) => {
     navigator.clipboard.writeText(value);
@@ -57,6 +61,16 @@ const CredentialChangeModal = ({ listing, onClose }) => {
     if (newCredential.some((cred) => !cred.value)) {
       toast.error("Please fill in all new credential fields");
       return;
+    }
+
+    // Email validation
+    for (const cred of newCredential) {
+      if (cred.name.toLowerCase().includes('email')) {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(cred.value)) {
+          return toast.error(`Please enter a valid email address for ${cred.name}`);
+        }
+      }
     }
     try {
       const token = await getToken();
@@ -118,9 +132,29 @@ const CredentialChangeModal = ({ listing, onClose }) => {
             {credential?.originalCredential.map((cred, index) => (
               <div key={index} className="w-full flex items-center gap-2 group">
                 <span className="font-medium">{cred.name}</span> :{" "}
-                {cred.name.toLowerCase() === "password"
+                {cred.name.toLowerCase() === "password" && !showPasswords[index]
                   ? "********"
                   : cred?.value}
+                {cred.name.toLowerCase() === "password" && (
+                  <button
+                    onClick={() =>
+                      setShowPasswords((prev) => ({
+                        ...prev,
+                        [index]: !prev[index],
+                      }))
+                    }
+                    className="p-1 hover:bg-gray-100 rounded transition-colors"
+                    title={
+                      showPasswords[index] ? "Hide password" : "Show password"
+                    }
+                  >
+                    {showPasswords[index] ? (
+                      <EyeOff size={14} className="text-gray-500" />
+                    ) : (
+                      <Eye size={14} className="text-gray-500" />
+                    )}
+                  </button>
+                )}
                 <CopyIcon
                   onClick={() => copyToClipboard(cred)}
                   size={14}
@@ -149,18 +183,46 @@ const CredentialChangeModal = ({ listing, onClose }) => {
                   className="w-full flex items-center gap-2 group max-w-sm"
                 >
                   <span className="font-medium">{cred.name}</span> :{" "}
-                  <input
-                    type={cred.type}
-                    value={cred.value}
-                    onChange={(e) =>
-                      setNewCredential((prev) =>
-                        prev.map((c, i) =>
-                          i === index ? { ...c, value: e.target.value } : c,
-                        ),
-                      )
-                    }
-                    className="w-full bg-gray-50 outline-indigo-400 rounded-md p-2 text-sm"
-                  />
+                  <div className="relative w-full">
+                    <input
+                      type={
+                        cred.name.toLowerCase() === "password" ||
+                        cred.type === "password"
+                          ? showNewPasswords[index]
+                            ? "text"
+                            : "password"
+                          : "text"
+                      }
+                      value={cred.value}
+                      onChange={(e) =>
+                        setNewCredential((prev) =>
+                          prev.map((c, i) =>
+                            i === index ? { ...c, value: e.target.value } : c,
+                          ),
+                        )
+                      }
+                      className="w-full bg-gray-50 outline-indigo-400 rounded-md p-2 text-sm pr-10"
+                    />
+                    {(cred.name.toLowerCase() === "password" ||
+                      cred.type === "password") && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setShowNewPasswords((prev) => ({
+                            ...prev,
+                            [index]: !prev[index],
+                          }))
+                        }
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                      >
+                        {showNewPasswords[index] ? (
+                          <EyeOff size={16} />
+                        ) : (
+                          <Eye size={16} />
+                        )}
+                      </button>
+                    )}
+                  </div>
                 </div>
               ))}
             </div>

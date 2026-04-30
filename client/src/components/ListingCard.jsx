@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import {platformIcons} from '../assets/assets';
-import { BadgeCheck, LineChart, Loader2Icon, MapPin, ShoppingBagIcon, User } from 'lucide-react';
+import { BadgeCheck, DollarSign, LineChart, Loader2Icon, MapPin, ShoppingBagIcon, User } from 'lucide-react';
 import {useLocation, useNavigate} from 'react-router-dom';
 import { useAuth, useClerk, useUser } from '@clerk/clerk-react';
 import toast from 'react-hot-toast';
@@ -88,7 +88,14 @@ const ListingCard = ({listing}) => {
              <h2>{listing.title}</h2>
              <p>@{listing.username} - <span className='capitalize'>{listing.platform}</span> </p>
           </div>
-            {listing.verified && <BadgeCheck className='text-green-500 ml-auto w-5 h-5' /> }
+            <div className='flex items-center gap-1.5 ml-auto'>
+                {listing.monetized && (
+                    <div title="Monetized" className='flex items-center justify-center w-5 h-5 bg-yellow-100 rounded-full border border-yellow-200 shadow-sm'>
+                        <DollarSign className='text-yellow-600 w-3 h-3 stroke-[3px]' />
+                    </div>
+                )}
+                {listing.verified && <BadgeCheck className='text-green-500 w-5 h-5' />}
+            </div>
         </div>
          {/* Stats */}
          <div className='flex flex-wrap justify-between max-w-lg items-center gap-3 my-5'>

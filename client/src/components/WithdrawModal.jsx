@@ -34,6 +34,12 @@ const WithdrawModal = ({onClose}) => {
         if(!field.value){
           return toast.error(`Please fill in the ${field.name} field`);
         }
+        if (field.name.toLowerCase().includes('email') || field.type === 'email') {
+          const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+          if (!emailRegex.test(field.value)) {
+            return toast.error(`Please enter a valid email address for ${field.name}`);
+          }
+        }
       }
 
       const confirm = window.confirm("Are you sure you want to submit?");

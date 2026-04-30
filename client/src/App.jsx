@@ -1,7 +1,7 @@
 
 import { Route, Routes, useLocation } from 'react-router-dom'
 import Home from './pages/Home'
-import MarketPlace from './pages/Marketplace'
+import Marketplace from './pages/Marketplace'
 import MyListings from './pages/MyListings'
 import ListingDetails from './pages/ListingDetails'
 import ManageListing from './pages/ManageListing'
@@ -37,8 +37,13 @@ const App = () => {
   }, [])
 
   useEffect(() => {
-    if(isLoaded && user){
-       dispatch(getAllUserListing({getToken}))
+    if(isLoaded){
+       if (user) {
+         dispatch(getAllUserListing({getToken}))
+         dispatch(getAllPublicListing({getToken}))
+       } else {
+         dispatch(getAllPublicListing())
+       }
     }
   }, [isLoaded, user])
   
@@ -54,7 +59,7 @@ const App = () => {
     <Route path='/' element={<Home />}/>
     <Route path='/marketplace' element={<>
       <SignedIn>
-        <MarketPlace />
+        <Marketplace />
       </SignedIn>
       <SignedOut>
         <RedirectToSignIn />

@@ -121,9 +121,15 @@ if(!isOpen || !listing) return null
                         user.id ? "bg-indigo-600 text-white" : "bg-white border border-gray-200 text-gray-800"}`}>
                         <p className='tex-sm break-words whitespace-pre-wrap'>
                             {message.message}</p>
-                        <p className={`text-[10px] mt-1 ${message.sender_id ===
+                        <p className={`text-[10px] mt-1 flex items-center gap-1 ${message.sender_id ===
                         user.id ? "text-indigo-200" : 'text-gray-400'}`}>
-                            {format(new Date(message.createdAt), "MMM dd 'at' h:mm a")}</p>
+                            {format(new Date(message.createdAt), "MMM dd 'at' h:mm a")}
+                            {message.sender_id === user.id && (
+                                <span className="font-medium">
+                                    • {message.isRead ? "Seen" : "Sent"}
+                                </span>
+                            )}
+                        </p>
                        </div>
                     </div>
                 ))

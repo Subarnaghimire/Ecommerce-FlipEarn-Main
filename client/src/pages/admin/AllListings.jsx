@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { CheckCircleIcon, Download, Loader2Icon, MailCheckIcon, XIcon } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import ListingDetailsModal from '../../components/admin/ListingDetailsModal';
+import DeleteConfirmationModal from '../../components/admin/DeleteConfirmationModal';
 import { dummyListings } from '../../assets/assets';
 import { useAuth } from '@clerk/clerk-react';
 import api from '../../configs/axios';
@@ -12,6 +13,7 @@ const AllListings = () => {
     const [loading, setLoading] = useState(true);
     const [listings, setListings] = useState([]);
     const [showModal, setShowModal] = useState(null);
+    const [deleteConfirm, setDeleteConfirm] = useState(null);
     const [exportingPDF, setExportingPDF] = useState(false);
     const [exportingExcel, setExportingExcel] = useState(false);
     const {getToken} = useAuth();
@@ -80,6 +82,14 @@ const AllListings = () => {
     };
 
     const changeListingStatus = async (status, listing) => {
+        if (status === 'deleted') {
+            setDeleteConfirm({ status, listing });
+            return;
+        }
+        await executeStatusChange(status, listing);
+    };
+
+    const executeStatusChange = async (status, listing) => {
         try {
             toast.loading('changing status...')
             const token = await getToken();
@@ -171,21 +181,32 @@ const AllListings = () => {
                                     })()}
                                 </td>
                                 <td className='px-4 py-3'>
-                                    <div onClick={(e) => e.stopPropagation()} className='flex gap-2 items-center justify-center'>
-                                        {listing.status !== 'deleted' ? (
-                                            <>
-                                                <select value={listing.status} onChange={(e) => changeListingStatus(e.target.value, listing)} className='ml-2 px-2 py-1 text-xs text-gray-500 border border-gray-300 rounded-md outline-none'>
-                                                    <option value='active'>Active</option>
-                                                    <option value='inactive'>Inactive</option>
-                                                    <option value='ban'>Ban</option>
-                                                    <option value='sold'>Sold</option>
-                                                    <option value='deleted'>Delete</option>
-                                                </select>
-                                            </>
-                                        ) : (
-                                            <span className='text-xs font-semibold uppercase tracking-wider text-red-500 bg-red-50 px-3 py-1 rounded-full border border-red-100'>
-                                                Deleted
-                                            </span>
+                                    <div className='flex items-center justify-start'>
+                                        <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded-md border ${
+                                            listing.status === 'active' ? 'text-green-600 bg-green-50 border-green-100' :
+                                            listing.status === 'deleted' ? 'text-red-600 bg-red-50 border-red-100' :
+                                            listing.status === 'sold' ? 'text-indigo-600 bg-indigo-50 border-indigo-100' :
+                                            listing.status === 'ban' ? 'text-orange-600 bg-orange-50 border-orange-100' :
+                                            'text-gray-500 bg-gray-50 border-gray-100'
+                                        }`}>
+                                            {listing.status}
+                                        </span>
+                                    </div>
+                                </td>
+                                <td onClick={(e) => e.stopPropagation()} className='px-4 py-3 text-center'>
+                                    <div className='flex gap-3 items-center justify-center'>
+                                        {listing.status !== 'deleted' && (
+                                            <select 
+                                                value={listing.status} 
+                                                onChange={(e) => changeListingStatus(e.target.value, listing)} 
+                                                className='px-2 py-1 text-xs text-gray-500 border border-gray-300 rounded-md outline-none bg-white cursor-pointer hover:border-indigo-400 transition-colors'
+                                            >
+                                                <option value='active'>Active</option>
+                                                <option value='inactive'>Inactive</option>
+                                                <option value='ban'>Ban</option>
+                                                <option value='sold'>Sold</option>
+                                                <option value='deleted'>Delete</option>
+                                            </select>
                                         )}
                                     </div>
                                 </td>
@@ -195,6 +216,16 @@ const AllListings = () => {
                 </table>
             </div>
             {showModal && <ListingDetailsModal listing={showModal} onClose={() => setShowModal(null)} />}
+            {deleteConfirm && (
+                <DeleteConfirmationModal 
+                    title={deleteConfirm.listing.title}
+                    onConfirm={() => {
+                        executeStatusChange(deleteConfirm.status, deleteConfirm.listing);
+                        setDeleteConfirm(null);
+                    }}
+                    onCancel={() => setDeleteConfirm(null)}
+                />
+            )}
         </div>
     );
 };

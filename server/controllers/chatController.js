@@ -33,6 +33,16 @@ export const getChat = async (req, res) => {
     if (existingChat) {
       res.json({ chat: existingChat });
 
+      // Update individual messages to isRead: true
+      await prisma.message.updateMany({
+        where: {
+          chatId: existingChat.id,
+          sender_id: { not: userId },
+          isRead: false,
+        },
+        data: { isRead: true },
+      });
+
       if (existingChat.isLastMessageRead === false && existingChat.messages.length > 0) {
         const lastMessage = existingChat.messages[existingChat.messages.length - 1];
         if (lastMessage && lastMessage.sender_id !== userId) {
@@ -130,7 +140,10 @@ export const sendChatMessage = async (req, res) => {
     };
 
     await prisma.message.create({
-      data: newMessage,
+      data: {
+        ...newMessage,
+        isRead: false,
+      },
     });
 
     // Update chat's last message

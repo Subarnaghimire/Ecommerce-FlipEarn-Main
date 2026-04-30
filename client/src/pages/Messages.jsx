@@ -91,7 +91,7 @@ useEffect(() => {
 
        {/* Chat List */}
        {loading ? (
-        <div className='text-center text-gray-500 py-20'>Loading messafes...</div>
+        <div className='text-center text-gray-500 py-20'>Loading messages...</div>
        ): filteredChats.length === 0 ? (
         <div className='bg-white rounded-lg shadow-xs border border-gray-200 p-16
         text-center'>

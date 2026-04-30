@@ -1,8 +1,10 @@
 import prisma from "../configs/prisma.js";
+import { getAuth } from "@clerk/express";
 
 // GET /api/search?q=keyword&category=&minPrice=&maxPrice=&minFollowers=&maxFollowers=
 export const searchListings = async (req, res) => {
   try {
+    const { userId } = getAuth(req);
     const { 
       q, 
       category, 
@@ -15,6 +17,8 @@ export const searchListings = async (req, res) => {
     // Building dynamic filter object
     const filters = {
       status: "active",
+      isCredentialVerified: true,
+      ...(userId ? { ownerId: { not: userId } } : {})
     };
 
     // Keyword Search (Matches title, description, or tags)
@@ -76,10 +80,14 @@ export const getAutocompleteSuggestions = async (req, res) => {
       return res.json({ suggestions: [] });
     }
 
+    const { userId } = getAuth(req);
+
     // Fetch titles and platforms that match the prefix
     const suggestions = await prisma.listing.findMany({
       where: {
         status: "active",
+        isCredentialVerified: true,
+        ...(userId ? { ownerId: { not: userId } } : {}),
         OR: [
           { title: { startsWith: q, mode: 'insensitive' } },
           { username: { startsWith: q, mode: 'insensitive' } }
