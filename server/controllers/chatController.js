@@ -1,10 +1,10 @@
 import prisma from "../configs/prisma.js";
-import { clerkClient } from "@clerk/express";
+import { clerkClient, getAuth } from "@clerk/express";
 
 // Controller for getting chat (creating if not exist)
 export const getChat = async (req, res) => {
   try {
-    const { userId } = req.auth;
+    const { userId } = getAuth(req);
     const { listingId, chatId } = req.body;
 
     // Find the listing
@@ -89,7 +89,7 @@ export const getChat = async (req, res) => {
 // Controller for getting all user chats
 export const getAllUserChats = async (req, res) => {
   try {
-    const { userId } = req.auth;
+    const { userId } = getAuth(req);
     const chats = await prisma.chat.findMany({
       where: { OR: [{ chatUserId: userId }, { ownerUserId: userId }] },
       include: { listing: true, ownerUser: true, chatUser: true },
@@ -106,7 +106,7 @@ export const getAllUserChats = async (req, res) => {
 // Controller for sending a message
 export const sendChatMessage = async (req, res) => {
   try {
-    const { userId } = req.auth;
+    const { userId } = getAuth(req);
     const { chatId, message } = req.body;
 
     const chat = await prisma.chat.findFirst({

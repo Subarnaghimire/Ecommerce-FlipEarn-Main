@@ -58,7 +58,6 @@ const CredentialChangeModal = ({ listing, onClose }) => {
       toast.error("Please fill in all new credential fields");
       return;
     }
-
     try {
       const token = await getToken();
       const { data } = await api.put(

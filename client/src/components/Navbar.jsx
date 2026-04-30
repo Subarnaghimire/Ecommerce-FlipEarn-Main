@@ -54,7 +54,7 @@ const Navbar = () => {
         {/* Desktop Menu */}
         <div className="hidden sm:flex items-center gap-4 md:gap-8 max-md:text-sm text-gray-800">
           <Link to='/' onClick={() => scrollTo(0, 0)}>Home</Link>
-          <Link to='/marketplace' onClick={() => scrollTo(0, 0)}>MarketPlace</Link>
+          <Link to={user ? '/marketplace' : "#"} onClick={() => user ? scrollTo(0, 0) : openSignIn()}>MarketPlace</Link>
           <Link to={user ? '/messages' : "#"} onClick={() => user ? scrollTo(0, 0) : openSignIn()}>Messages</Link>
           <Link to={user ? '/my-listings' : "#"} onClick={() => user ? scrollTo(0, 0) : openSignIn()}>My Listings</Link>
 
@@ -110,7 +110,7 @@ const Navbar = () => {
           } overflow-hidden bg-white backdrop-blur shadow-xl rounded-lg z-[200] text-sm transition-all`}
       >
         <div className="flex flex-col items-center justify-center h-full text-xl font-semibold gap-6 p-4">
-          <Link to='/marketplace' onClick={() => setMenuOpen(false)}>MarketPlace</Link>
+          <Link to={user ? '/marketplace' : "#"} onClick={() => user ? (setMenuOpen(false), scrollTo(0,0)) : openSignIn()}>MarketPlace</Link>
           <button onClick={openSignIn}> Messages </button>
           <button onClick={openSignIn}> My Listings </button>
 

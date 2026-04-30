@@ -14,7 +14,7 @@ import { getAllPublicListing, getAllUserListing } from '../app/features/listingS
 const MyListings = () => {
 
   const {userListings, balance} = useSelector((state)=>state.listing)
-  const currency = import.meta.env.VITE_CURRENCY || '$';
+  const currency = import.meta.env.VITE_CURRENCY || 'Rs';
   const navigate = useNavigate();
   const { getToken } = useAuth();
   const dispatch = useDispatch()

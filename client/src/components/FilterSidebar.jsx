@@ -9,7 +9,7 @@ const FilterSidebar = ({
   setFilters,
 }) => {
      
-   const currency = import.meta.env.VITE_CURRENCY || "$";
+   const currency = import.meta.env.VITE_CURRENCY || "Rs";
     const navigate = useNavigate()
     const [searchParams, setSearchParams] = useSearchParams()
     const [search, setSearch] = useState(searchParams.get("search") || "")

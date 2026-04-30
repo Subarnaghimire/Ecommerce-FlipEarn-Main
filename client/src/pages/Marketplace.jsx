@@ -54,6 +54,7 @@ const Marketplace = () => {
       !(listing.description?.toLowerCase() || "").includes(trimed.toLowerCase()) && 
       !(listing.platform?.toLowerCase() || "").includes(trimed.toLowerCase()) && 
       !(listing.niche?.toLowerCase() || "").includes(trimed.toLowerCase()) 
+
      )
      return false
     }

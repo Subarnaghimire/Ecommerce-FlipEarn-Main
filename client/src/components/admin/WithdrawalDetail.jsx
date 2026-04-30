@@ -6,7 +6,7 @@ import api from '../../configs/axios';
 
 
 const WithdrawalDetail = ({ data, onClose }) => {
-    const currency = import.meta.env.VITE_CURRENCY || '$';
+    const currency = import.meta.env.VITE_CURRENCY || 'Rs';
     const {getToken} = useAuth();
 
     const copyToClipboard = ({ name, value }) => {

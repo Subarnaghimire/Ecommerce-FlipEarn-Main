@@ -2,18 +2,16 @@ import {clerkClient, getAuth} from "@clerk/express"
 
 export const protect = async (req, res, next) => {
     try {
-        const {userId, has} = getAuth(req);
+        const {userId} = getAuth(req);
 
         if(!userId){
             return res.status(401).json({message: "Unauthorized"})
         }
 
-        const hasPremiumPlan = has({permission: 'org:premium:access'}) || has({role: 'admin'}); // Placeholder for plan check
-        // Note: Clerk 'has' helper in v2 usually takes an object with permission or role. 
-        // If they use custom attributes, they might need a different approach.
-        // However, the original code had 'has({plan: "premium"})'.
-        
-        req.plan = has({plan: 'premium'}) ? 'premium' : 'free';
+        // Fetch user from Clerk to get publicMetadata
+        const user = await clerkClient.users.getUser(userId);
+        req.plan = user.publicMetadata?.plan === 'premium' ? 'premium' : 'free';
+
         return next()
     } catch (error) {
         console.log(error);
@@ -41,6 +39,7 @@ export const protectAdmin = async (req, res, next) => {
         }
         return next()
     } catch (error) {
+        console.log(error);
         res.status(401).json({message: error.code || error.message});
     }
     

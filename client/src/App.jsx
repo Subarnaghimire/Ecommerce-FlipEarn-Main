@@ -19,7 +19,7 @@ import CredentialChange from './pages/admin/CredentialChange'
 import CredentialVerify from './pages/admin/CredentialVerify'
 import Transactions from './pages/admin/Transactions'
 import Withdrawal from './pages/admin/Withdrawal'
-import { useAuth, useUser } from '@clerk/clerk-react'
+import { SignedIn, SignedOut, RedirectToSignIn, useAuth, useUser } from '@clerk/clerk-react'
 import { useDispatch } from 'react-redux'
 import { useEffect } from 'react'
 import { getAllPublicListing, getAllUserListing } from './app/features/listingSlice'
@@ -52,7 +52,14 @@ const App = () => {
      {!pathname.includes('/admin') && <Navbar />}
   <Routes>
     <Route path='/' element={<Home />}/>
-    <Route path='/marketplace' element={<MarketPlace />}/>
+    <Route path='/marketplace' element={<>
+      <SignedIn>
+        <MarketPlace />
+      </SignedIn>
+      <SignedOut>
+        <RedirectToSignIn />
+      </SignedOut>
+    </>}/>
     <Route path='/my-listings' element={<MyListings />}/>
     <Route path='/listing/:listingId' element={<ListingDetails />}/>
     <Route path='/create-listing' element={<ManageListing />}/>

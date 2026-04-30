@@ -1,12 +1,70 @@
-import React from 'react'
+import React, { useState } from 'react'
 import {platformIcons} from '../assets/assets';
-import { BadgeCheck, LineChart, MapPin, User } from 'lucide-react';
-import {useNavigate} from 'react-router-dom';
+import { BadgeCheck, LineChart, Loader2Icon, MapPin, ShoppingBagIcon, User } from 'lucide-react';
+import {useLocation, useNavigate} from 'react-router-dom';
+import { useAuth, useClerk, useUser } from '@clerk/clerk-react';
+import toast from 'react-hot-toast';
+import api from '../configs/axios';
 
 const ListingCard = ({listing}) => {
 
-    const currency = import.meta.env.VITE_CURRENCY || '$';
+    const currency = import.meta.env.VITE_CURRENCY || 'Rs';
     const navigate = useNavigate();
+    const { pathname } = useLocation();
+
+    const {user} = useUser()
+    const {openSignIn} = useClerk();
+    const {getToken} = useAuth();
+    const [isProcessing, setIsProcessing] = useState(false)
+
+    const purchaseAccount = async () => {
+        try {
+          if (!user) {
+            return openSignIn();
+          }
+          setIsProcessing(true);
+          toast.loading("Initiating payment...");
+          const token = await getToken();
+    
+          // 1. Create Transaction/Order
+          const { data: orderData } = await api.get(
+            `/api/listing/purchase-account/${listing.id}`,
+            {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            }
+          );
+    
+          const orderId = orderData.orderId;
+          sessionStorage.setItem("currentOrderId", orderId);
+    
+          // 2. Initiate Khalti Payment
+          const { data: khaltiData } = await api.post(
+            "/api/payment/khalti-initiate",
+            { orderId },
+            {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            }
+          );
+    
+          toast.dismissAll();
+    
+          if (khaltiData.paymentUrl) {
+            window.location.href = khaltiData.paymentUrl;
+          } else {
+            setIsProcessing(false);
+            toast.error("Failed to get payment link");
+          }
+        } catch (error) {
+          setIsProcessing(false);
+          toast.dismissAll();
+          toast.error(error?.response?.data?.message || error.message);
+          console.log(error);
+        }
+      };
     
   return (
     <div className='relative bg-white rounded-2xl shadow-sm border 
@@ -67,14 +125,26 @@ const ListingCard = ({listing}) => {
               <div className='flex items-baseline'>
                 <span className='text-2xl font-medium text-slate-800'>
                   {currency}
-                  {listing.price.toLocaleString()}
+                  {listing.price.toLocaleString('en-IN')}
                 </span>
               </div>
-              <button onClick={()=>{navigate(`/listing/${listing.id}`); scrollTo
-              (0,0)}} className='px-7 py-3 bg-indigo-600 text-white text-sm
-              rounded-lg hover:bg-indigo-700 transition'>
-                More Details
-              </button>
+               <div className='flex items-center gap-2'>
+                <button onClick={()=>{user ? (navigate(`/listing/${listing.id}`), scrollTo
+                (0,0)) : openSignIn()}} className={`${pathname === '/' ? 'px-7 py-3 w-full bg-indigo-600 text-white hover:bg-indigo-700' : 'px-4 py-2.5 bg-gray-100 text-gray-700 hover:bg-gray-200'} text-sm
+                rounded-lg transition font-medium`}>
+                  {pathname === '/' ? 'More Details' : 'Details'}
+                </button>
+                {pathname !== '/' && (
+                  <button 
+                    disabled={isProcessing}
+                    onClick={purchaseAccount}
+                    className='px-4 py-2.5 bg-indigo-600 text-white text-sm rounded-lg hover:bg-indigo-700 transition flex items-center gap-2 font-medium'
+                  >
+                    {isProcessing ? <Loader2Icon className='size-4 animate-spin'/> : <ShoppingBagIcon className='size-4'/>}
+                    {isProcessing ? "..." : "Purchase"}
+                  </button>
+                )}
+               </div>
            </div>
       </div>
     </div>

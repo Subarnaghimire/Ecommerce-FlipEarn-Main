@@ -9,7 +9,7 @@ import api from '../../configs/axios';
 import toast from 'react-hot-toast';
 
 const Transactions = () => {
-    const currency = import.meta.env.VITE_CURRENCY || '$';
+    const currency = import.meta.env.VITE_CURRENCY || 'Rs';
 
     const {getToken} = useAuth()
 
@@ -78,7 +78,6 @@ const Transactions = () => {
             setExportingExcel(false);
         }
     };
-
     useEffect(() => {
         getTransactions();
     }, []);

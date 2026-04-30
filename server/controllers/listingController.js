@@ -153,6 +153,18 @@ export const updateListing = async (req, res) => {
       dataToUpdate.username = dataToUpdate.username.slice(1);
     }
 
+    const listing = await prisma.listing.findUnique({
+        where: { id: id, ownerId: userId },
+    });
+
+    if (!listing) {
+      return res.status(404).json({ message: "Listing not found" });
+    }
+
+    if (listing.status === "sold") {
+      return res.status(400).json({ message: "you can't update sold listing" });
+    }
+
     if (req.files.length > 0) {
       const uploadImages = req.files.map(async (file) => {
         const response = await imagekit.files.upload({
@@ -167,7 +179,7 @@ export const updateListing = async (req, res) => {
       const images = await Promise.all(uploadImages);
 
       const updatedListing = await prisma.listing.update({
-        where: { id: dataToUpdate.id, ownerId: userId },
+        where: { id: id, ownerId: userId },
         data: {
           ...dataToUpdate,
           images: [...(oldImages || []), ...images],
@@ -177,7 +189,7 @@ export const updateListing = async (req, res) => {
     }
 
       const updatedListing = await prisma.listing.update({
-        where: { id, ownerId: userId },
+        where: { id: id, ownerId: userId },
         data: {
           ...dataToUpdate,
           images: oldImages // ensure we keep the filtered old images

@@ -26,5 +26,4 @@ adminRouter.get('/export/listings/pdf', protectAdmin, exportListingsPDF);
 adminRouter.get('/export/listings/excel', protectAdmin, exportListingsExcel);
 adminRouter.get('/export/withdrawals/pdf', protectAdmin, exportWithdrawalsPDF);
 adminRouter.get('/export/withdrawals/excel', protectAdmin, exportWithdrawalsExcel);
-
 export default adminRouter;

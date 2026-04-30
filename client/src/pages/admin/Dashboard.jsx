@@ -24,7 +24,7 @@ import {
 const Dashboard = () => {
     const { user } = useUser();
     const { getToken } = useAuth();
-    const currency = import.meta.env.VITE_CURRENCY || '$';
+    const currency = import.meta.env.VITE_CURRENCY || 'Rs';
 
     const [loading, setLoading] = useState(true);
     const [exportingPDF, setExportingPDF] = useState(false);
@@ -172,7 +172,7 @@ const Dashboard = () => {
                 ))}
             </div>
 
-            {/* Alerts Section */}
+            {/* Charts Section */}
             <div className='grid grid-cols-1 lg:grid-cols-3 gap-6 mt-8'>
                 <div className='lg:col-span-2 space-y-6'>
                     {/* Revenue Chart */}
@@ -249,7 +249,7 @@ const Dashboard = () => {
                         </div>
                     </div>
 
-                    {/* Needs Attention / Low Stock Mockup */}
+                    {/* Needs Attention section */}
                     <div className='bg-white rounded-2xl p-6 shadow-sm border border-gray-100'>
                         <h3 className='font-bold text-gray-800 mb-4 flex items-center gap-2'>
                             <AlertCircleIcon className='text-amber-500' size={18} />
@@ -297,7 +297,6 @@ const Dashboard = () => {
             <div className='bg-white rounded-2xl shadow-sm border border-gray-100 mt-8 overflow-hidden'>
                 <div className='p-6 border-b border-gray-100 flex items-center justify-between'>
                     <h3 className='font-bold text-gray-800'>Recent Submissions</h3>
-                    <button className='text-indigo-600 text-sm font-semibold hover:text-indigo-700'>View All</button>
                 </div>
                 <div className='overflow-x-auto'>
                     <table className='w-full text-sm text-left text-gray-700'>

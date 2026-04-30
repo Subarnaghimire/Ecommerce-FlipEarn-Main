@@ -25,7 +25,6 @@ model User {
     preferredMaxFollowers Float?   @default(1000000)
     preferredMinPrice     Float?   @default(0)
     preferredMaxPrice     Float?   @default(10000)
-
     Listing       Listing[]
     ownerChats    Chat[]       @relation("OwnerChats")
     chatUserChats Chat[]       @relation("ChatUserChats")

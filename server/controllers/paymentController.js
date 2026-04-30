@@ -1,6 +1,7 @@
 import axios from "axios";
 import prisma from "../configs/prisma.js";
 import { inngest } from "../inngest/index.js";
+import { clerkClient } from "@clerk/express";
 
 /**
  * Initiate Khalti Payment
@@ -158,10 +159,17 @@ export const verifyKhaltiPayment = async (req, res) => {
                 data: { status: "sold" },
               });
 
-              // 3. Add the amount to the user's (owner's) earned balance
+              // 3. Calculate fee based on owner's plan
+              const owner = await clerkClient.users.getUser(t.ownerId);
+              const ownerPlan = owner.publicMetadata?.plan === 'premium' ? 'premium' : 'free';
+              const feePercentage = ownerPlan === 'premium' ? 0.07 : 0.10;
+              const feeAmount = t.amount * feePercentage;
+              const earnedAmount = t.amount - feeAmount;
+
+              // 4. Add the net amount to the user's (owner's) earned balance
               await tx.user.update({
                 where: { id: t.ownerId },
-                data: { earned: { increment: t.amount } },
+                data: { earned: { increment: earnedAmount } },
               });
 
               return t;

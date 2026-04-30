@@ -98,7 +98,6 @@ const AllListings = () => {
         }
     };
 
-
     const colorMapCredentials = {
         notSubmit: { bg: 'bg-red-100', text: 'text-red-600', icon: XIcon },
         submitted: { bg: 'bg-yellow-100', text: 'text-yellow-600', icon: MailCheckIcon },

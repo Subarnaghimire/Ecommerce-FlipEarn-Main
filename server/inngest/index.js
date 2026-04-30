@@ -104,7 +104,6 @@ const sendPurchaseEmail = inngest.createFunction(
     })
 
     if (!customer || !listing) return;
-
     const credential = await prisma.credential.findFirst({
       where: {listingId: transaction.listingId}
     })
@@ -115,7 +114,6 @@ const sendPurchaseEmail = inngest.createFunction(
     const credentialsToDeliver = credential.updatedCredential.length > 0 
       ? credential.updatedCredential 
       : credential.originalCredential;
-
     await sendEmail({
       to: customer.email,
       subject: "Your Credentials for the account you purchased",

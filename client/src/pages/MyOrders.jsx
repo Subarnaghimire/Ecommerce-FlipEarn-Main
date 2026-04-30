@@ -10,7 +10,6 @@ const MyOrders = () => {
 
   const { user, isLoaded } = useUser()
   const { getToken } = useAuth()
-
   const currency = import.meta.env.VITE_CURRENCY || "Rs"
   const [orders, setOrders] = useState([])
   const [loading, setLoading] = useState(true)
@@ -123,7 +122,7 @@ const MyOrders = () => {
                           className='flex items-center text-xs bg-green-50
                           text-green-600 px-2 py-1 rounded-md'
                         >
-                          <span className='text-xs font-medium mr-1'>$</span>
+                          <span className='text-xs font-medium mr-1'>{currency}</span>
                           Monetized
                         </span>
                       )}
@@ -133,9 +132,9 @@ const MyOrders = () => {
                   <div className='text-right'>
                     <p className='text-2xl font-bold'>
                       {currency}
-                      {Number(order.amount).toLocaleString()}
+                      {Number(order.amount).toLocaleString('en-IN')}
                     </p>
-                    <p className='text-sm text-gray-500'>NPR</p>
+                    <p className='text-sm text-gray-500'>Rs</p>
                   </div>
                 </div>
               </div>

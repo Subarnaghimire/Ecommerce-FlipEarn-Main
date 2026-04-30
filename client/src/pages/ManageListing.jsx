@@ -93,7 +93,6 @@ const ManageListing = () => {
         credentials: prev.credentials.filter((_, i) => i !== index)
       }))
     }
-
     useEffect(() => {
        if(!id) return;
        setIsEditing(true)
@@ -247,7 +246,7 @@ const ManageListing = () => {
           </Section>
           {/* PRICING */}
           <Section title='Pricing & Description'>
-             <InputField label='Asking Price (USD) *' type='number' min={0}
+             <InputField label='Asking Price (Rs) *' type='number' min={0}
                   value={formData.price} 
                placeholder='2500.00' onChange={(v)=>
                  handleInputChange('price', v)} required={true} />

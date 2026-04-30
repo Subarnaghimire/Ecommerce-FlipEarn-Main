@@ -47,7 +47,6 @@ export const getDashboard = async (req, res) => {
     const unverifiedListings = await prisma.listing.count({
       where: { isCredentialVerified: false, status: { not: "deleted" } },
     });
-
     return res.json({
       dashboardData: {
         totalListings,
@@ -113,6 +112,7 @@ export const getAllUnverifiedListings = async (req, res) => {
   try {
     const listings = await prisma.listing.findMany({
       where: {
+        isCredentialSubmitted: true,
         isCredentialVerified: false,
         status: { not: "deleted" },
       },

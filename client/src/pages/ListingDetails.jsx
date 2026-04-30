@@ -18,7 +18,7 @@ const ListingDetails = () => {
   const dispatch = useDispatch()
 
 const navigate = useNavigate()
-const currency = import.meta.env.VITE_CURRENCY || '$';
+const currency = import.meta.env.VITE_CURRENCY || 'Rs';
 
 const [listing, setListing] = useState(null)
 const profileLink = listing && getProfileLink(listing.platform, listing.username)
@@ -149,9 +149,9 @@ useEffect(() => {
           <div className='text-right'>
               <h3 className='text-2xl font-bold text-gray-800'>
                 {currency}
-                {listing.price?.toLocaleString()}
+                {listing.price?.toLocaleString('en-IN')}
               </h3>
-              <p className='text-sm text-gray-500'>NPR</p>
+              <p className='text-sm text-gray-500'>Rs</p>
           </div>
 
           </div>
@@ -207,7 +207,7 @@ useEffect(() => {
              <div>
               <Users className='mx-auto text-gray-400 w-5 h-5 mb-1'/>
               <p className='font-semibold text-gray-800'>
-                {listing.followers_count?.toLocaleString()}
+                {listing.followers_count?.toLocaleString('en-IN')}
               </p>
               <p className='text-xs text-gray-500'>Followers</p>
              </div>
@@ -221,7 +221,7 @@ useEffect(() => {
               <div>
               <Eye className='mx-auto text-gray-400 w-5 h-5 mb-1'/>
               <p className='font-semibold text-gray-800'>
-                {listing.monthly_views?.toLocaleString()}
+                {listing.monthly_views?.toLocaleString('en-IN')}
               </p>
               <p className='text-xs text-gray-500'>Monthly Views</p>
              </div>
@@ -303,16 +303,14 @@ useEffect(() => {
         <MessageSquareMoreIcon className='size-4'/> Chat
       </button>
 
-      {listing.isCredentialChanged && (
-        <button  
-          disabled={isProcessing}
-          onClick={purchaseAccount} 
-          className={`w-full mt-2 ${isProcessing ? 'bg-purple-400' : 'bg-purple-600 hover:bg-purple-700'} text-white py-2 rounded-lg transition text-sm font-medium flex items-center justify-center gap-2`}
-        >
-          {isProcessing ? <Loader2Icon className='size-4 animate-spin'/> : <ShoppingBagIcon className='size-4'/>} 
-          {isProcessing ? "Processing..." : "Purchase"}
-        </button>
-      )}
+      <button  
+        disabled={isProcessing}
+        onClick={purchaseAccount} 
+        className={`w-full mt-2 ${isProcessing ? 'bg-purple-400' : 'bg-purple-600 hover:bg-purple-700'} text-white py-2 rounded-lg transition text-sm font-medium flex items-center justify-center gap-2`}
+      >
+        {isProcessing ? <Loader2Icon className='size-4 animate-spin'/> : <ShoppingBagIcon className='size-4'/>} 
+        {isProcessing ? "Processing..." : "Purchase"}
+      </button>
     </div>
    </div>
 
