@@ -62,8 +62,18 @@ FlipEarn/
 │   ├── prisma/            # Database schema and migrations
 │   ├── middlewares/       # Auth and validation middlewares
 │   └── inngest/           # Background job functions
+└── ALGORITHMS.md          # Technical documentation for platform algorithms
 └── README.md              # Project documentation
 ```
+
+## 🧠 Core Algorithms
+FlipEarn implements several custom algorithms for a premium user experience:
+- **Personalized Recommendations**: A weighted scoring system for tailored product suggestions.
+- **Similar Account Discovery**: Attribute-based matching for product alternatives.
+- **Dynamic Search**: Multi-layered filtering and case-insensitive search logic.
+- **Admin Analytics**: Real-time revenue aggregation and platform statistics.
+
+For a detailed technical breakdown, please refer to [ALGORITHMS.md](./ALGORITHMS.md).
 
 ## ⚙️ Getting Started
 
